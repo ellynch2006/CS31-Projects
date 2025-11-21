@@ -1,58 +1,168 @@
 //
 //  main.cpp
-//  proj4
-//
-//  Created by Elizabeth Lynch on 7/24/25.
+//  Wordle
 //
 
 #include <iostream>
-#include "header.h"
+#include "Wordle.h"
+#include "Move.h"
+#include "Score.h"
 #include <cassert>
 
+void clearScreen( );
 
-int main() {
-    string a[5] = { "jon", "jon", "jon", "becca", "jane"};
-    assert(countVowels(a, 5) == 7);
-    assert(hasThreeOfX(a, 5, "jon"));
-    assert(!(hasThreeOfX(a,2, "jon")));
-    assert(majorityElement(a, 5) == "jon");
-    
-    string b[] = {"one", "two"};
-    assert(!(rotateLeft(b, 2,0)));
-    
-    string a1[] = {"apple", "banana", "grape"};
-    assert(replaceAll(a1, 3, 'a', '*') == 5);
-    assert(shiftRight(a1,3, 1, "bro"));
-    assert(!(shiftRight(a1,3,0,"bro"))); // double checks that both 0 options for n and amount work
-    assert(!(shiftRight(a1, 0, 3, "bro")));
-    
-    string c[] = {"", "", "abc"};
-    assert(replaceAll(c, 3, 'a', 'z') == 1);
-    assert(majorityElement(c,3) == ""); // checks empty string works
+// interactively play Wordle
+int main()
+{
+    using namespace cs31;
+    using namespace std;
+    Piece p;
+               assert( p.getLetter() == NOTVALID );
+               p = Piece( "R" );
+               assert( p.getLetter() == R);
+               assert( p.getLetterAsString() == "R" );
 
-
-    // make sure vowels don't count empty strings
-    
-    string d[] = { "c++", "#include", "<iostream>"};
-    assert(replaceAll(d, 3, '+', '=') == 2); // make sure it works with non alphabetic characters
-    assert(majorityElement(d, 3) == ""); // check that it works on arrays with no majority element.
-    
-    string folks[] = {"jon", "margaery", "daenerys", "tyrion", "sansa", "llewmas", "noj", "samwell"};
-    assert(!(rotateLeft(folks, 2, 12))); // make sure it returns false when new array is not changed
-    assert(countCommonElements(folks, 8, d, 3) == 0); // make sure it works with identifying no common element.
-    
-    string array[5] = { "zabc", "yabc", "xabc", "aabc", "0" };
-    bool answer = shiftRight( array, 5, 1, "Z" );;
-    assert( answer && array[0] == "Z" && array[1] == "zabc" && array[2] == "yabc" && array[3] == "xabc" && array[4] == "aabc" );
-    
-    
-    string array3[5] = { "zabc", "yabc", "xabc", "aabc", "0" };
-    string array2[5] = { "0", "aabc", "1", "bbcd", "12" };
-    int value = countCommonElements( array3, 5, array2, 5 );;
-    assert( value == 2 );
-
-    cerr << "All tests succeeded" << endl;
-    return(0);
+               Move m;
+               p = m.getPiece( 0 );
+               assert( p.getLetter() == NOTVALID );
+               m.setPieces( "hello" );
+               p = m.getPiece( 2 );
+               assert( p.getLetter() == L );
+               m.setPiece( 2, 'y' );
+               p = m.getPiece( 2 );
+               assert( p.getLetter() == Y );
+ 
+    Move playedMove;
+    playedMove.setPieces( "zzyxx" );
+    Move theAnswer;
+    theAnswer.setPieces( "xxxbb" );
+    Score s( playedMove, theAnswer );
+    assert( !s.isExactMatch() );
+    assert( s.getAnswer(0) == WRONG );
+    assert( s.getAnswer(1) == WRONG );
+    assert( s.getAnswer(2) == WRONG );
+    assert( s.getAnswer(3) == MAYBE );
+    assert( s.getAnswer(4) == MAYBE );
     
     
+   clearScreen();
+    
+    // by default, no cheating - pick a random word
+    Wordle game;
+    
+    bool forceEnd = false;
+    std::string action, turn, message = "(p)lay (q)uit: ";
+    cout << game.display( message ) << endl;
+    
+    do
+    {
+        getline( cin, action );
+        while (action.size() == 0)
+        {
+            getline( cin, action );  // no blank entries allowed....
+        }
+        switch (action[0])
+        {
+            default:   // if bad move, nobody moves
+                cout << '\a' << endl;  // beep
+                continue;
+            case 'Q':
+            case 'q':
+                forceEnd = true;
+                break;
+            case 'p':
+            case 'P':
+                if (game.determineGameOutcome() == GAMENOTOVER)
+                {
+                    // acquire the entered word
+                    getline( cin, turn );
+                    // if the word is valid, build a move
+                    // for this round of play
+                    if (game.isValid(turn))
+                    {
+                        Move m = game.play( turn );
+                        game.endRound(m);
+                    }
+                    else
+                    {
+                        // turn was not a valid word and does not count
+                        cout << turn << " was not a Dictionary word!" << endl;
+                    }
+                }
+                break;
+        }
+        if (!game.gameIsOver())
+        {
+            // repetitively display the board
+            cout << game.display( message ) << endl;
+        }
+        else
+        {
+            // once the game is over, finally display the board and
+            // show the game outcome and the winning word
+            cout << game.display( game.gameOutcomeAsString() ) << endl;
+            cout << "The winning word was: " << game.answer() << endl;
+        }
+    } while( !game.gameIsOver() && !forceEnd );
+    
+    // destroy the in-memory database of five letter words managed by
+    // the Dictionary object
+    Singleton::destroySingleton();
+    return( 0 );
 }
+
+
+
+void clearScreen();
+
+
+
+///////////////////////////////////////////////////////////////////////////
+//  clearScreen implementations
+///////////////////////////////////////////////////////////////////////////
+
+// DO NOT MODIFY OR REMOVE ANY CODE BETWEEN HERE AND THE END OF THE FILE!!!
+// THE CODE IS SUITABLE FOR VISUAL C++, XCODE, AND g++ UNDER LINUX.
+
+// Note to Xcode users:  clearScreen() will just write a newline instead
+// of clearing the window if you launch your program from within Xcode.
+// That's acceptable.
+
+#ifdef _MSC_VER  //  Microsoft Visual C++
+
+#include <windows.h>
+
+void clearScreen()
+{
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+    GetConsoleScreenBufferInfo(hConsole, &csbi);
+    DWORD dwConSize = csbi.dwSize.X * csbi.dwSize.Y;
+    COORD upperLeft = { 0, 0 };
+    DWORD dwCharsWritten;
+    FillConsoleOutputCharacter(hConsole, TCHAR(' '), dwConSize, upperLeft,
+                               &dwCharsWritten);
+    SetConsoleCursorPosition(hConsole, upperLeft);
+}
+
+#else  // not Microsoft Visual C++, so assume UNIX interface
+
+#include <cstring>
+
+void clearScreen()  // will just write a newline in an Xcode output window
+{
+    using namespace std;
+    static const char* term = getenv("TERM");
+    if (term == nullptr  ||  strcmp(term, "dumb") == 0)
+    {
+        cout << endl << endl << endl << endl << endl << endl << endl << endl;;
+    }
+    else
+    {
+        static const char* ESC_SEQ = "\x1B[";  // ANSI Terminal esc seq:  ESC [
+        cout << ESC_SEQ << "2J" << ESC_SEQ << "H" << flush;
+    }
+}
+
+#endif
+
