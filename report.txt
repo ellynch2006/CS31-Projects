@@ -1,0 +1,17 @@
+﻿For project 5, some obstacles I first encountered were figuring out how to implement functions for the Movie Ticket class. The first challenge was remembering how to scope said functions whilst declaring them. My next challenge was deciding the best way to deal with determining movie ticket pricing. At first I was going to use an if-else statement, but later after trial and error realized that the best way to go about it was to implement a switch statement for the type of ticket and the kind of ticket. Overall, this allowed for my code to complement the correct calculations needed for the getCost function. Moving on, my next biggest challenge was figuring out how to handle the buyTicket function in the Box Office class. After creating proper counter functions, I realized that I needed to return a MovieTicket, because of this I had to create a ticket parameter with all the given parameters in order to have the function properly return. Initially, before guidance I was confused as to what the getter functions should do, but once I figured this out, the rest was quite simple. 
+
+
+Sample test cases:
+ MovieTicket b(“Jesus Christ Superstar”, MovieTicket::Day::FRIDAY, MovieTicket::Time::TENPM, MovieTicket::Kind::GRANDOPENING, MovieTicket::Type::SENIOR); 
+For this case, I tested all the getter functions to make sure that the correctly returned the inputted statements. I also double checked that the getCose function correctly calculated the senior pricing as well as the grand opening pricing.
+
+
+BoxOffice a(“10 Things I Hate About You”, “Titanic”);  
+For this test case, I used this to test that the logic error appeared when buyTicket(“The Wiz”) and the function buyTicket worked when I imputed a ticket with 10 Things I Hate About You with appropriate parameters.. 
+
+
+BoxOffice box(“A Chorus Line”, “Hairspray”); 
+For this, the first case I did was verifying that initially all the getter variables under Box Office equaled zero. I then used a test case for a matinee blockbuster adult ticket and verified that the ticket was 6.50 and revenue was also 6.50. I then did another movie ticket which was a senior ticket, and then made sure the revenue was correctly calculated at 11.00. Finally, I did a movie ticket which was not in the box office, Oppenheimer, and made sure that it threw a logic error. I also checked that this did not add the total counts, and did not affect the revenue counters.
+
+
+The final assertions maintained that there were 2 weekend tickets, 1 weekday, 1 matinee, 2 evening, and revenue remained at 16.50.
